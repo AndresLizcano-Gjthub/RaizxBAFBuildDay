@@ -382,6 +382,7 @@ fn initialize_rejects_past_deadline() {
         &(50 * STROOPS_PER_XLM),
         &past_deadline,
         &token,
+        &foundation
     );
     assert_eq!(result, Err(Ok(Error::DeadlineInPast)));
 }
@@ -401,8 +402,7 @@ fn initialize_rejects_zero_goal() {
     let name = String::from_str(&env, "vaca");
     let deadline = env.ledger().timestamp() + 3600;
     let foundation = Address::generate(&env);
-    let result = client.try_initialize(&admin, &name, &0i128, &deadline, &token);
-    assert_eq!(result, Err(Ok(Error::InvalidGoal)));
+    let result = client.try_initialize(&admin, &name, &0i128, &deadline, &token, &foundation);    assert_eq!(result, Err(Ok(Error::InvalidGoal)));
 }
 
 #[test]

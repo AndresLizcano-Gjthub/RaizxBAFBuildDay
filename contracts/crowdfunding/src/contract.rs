@@ -246,6 +246,8 @@ impl Crowdfunding {
 
     /// Cualquiera puede llamarlo. Si el deadline pasó y el estado sigue Active,
     /// lo marca como Failed para habilitar refunds.
+    storage::set_status(&env, &Status::Failed);   // AGREGAR
+    let total = storage::get_total_raised(&env);  // ya existe
     pub fn check_expiration(env: Env) -> Result<Status, Error> {
         if !storage::is_initialized(&env) {
             return Err(Error::NotInitialized);
