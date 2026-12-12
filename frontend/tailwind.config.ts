@@ -5,11 +5,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // QuillaBlocks palette
-        rojo: "#E63946",
-        naranja: "#F77F00",
-        amarillo: "#FFD23F",
-        verde: "#3FAE94",
+
+        rojo: "#D1495B",
+        naranja: "#EDAE49",
+        amarillo: "#FFE066",
+        verde: "#00798C",
         navy: {
           DEFAULT: "#1A2238",
           900: "#11172B",
