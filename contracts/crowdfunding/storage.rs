@@ -12,6 +12,7 @@ const CONTRIBUTION_BUMP_AMOUNT: u32 = 120 * 17280; // ~120 days
 #[derive(Clone)]
 pub enum DataKey {
     Admin,
+    Foundation,
     Name,
     Goal,
     Deadline,
@@ -117,4 +118,12 @@ pub fn set_contribution(env: &Env, addr: &Address, amount: i128) {
     env.storage()
         .persistent()
         .extend_ttl(&key, CONTRIBUTION_BUMP_THRESHOLD, CONTRIBUTION_BUMP_AMOUNT);
+}
+
+pub fn set_foundation(env: &Env, foundation: &Address) {
+    env.storage().instance().set(&DataKey::Foundation, foundation);
+}
+
+pub fn get_foundation(env: &Env) -> Address {
+    env.storage().instance().get(&DataKey::Foundation).unwrap()
 }

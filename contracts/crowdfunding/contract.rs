@@ -57,6 +57,7 @@ impl Crowdfunding {
         goal: i128,
         deadline: u64,
         token: Address,
+        foundation: Address,
     ) -> Result<(), Error> {
         if storage::is_initialized(&env) {
             return Err(Error::AlreadyInitialized);
@@ -71,6 +72,7 @@ impl Crowdfunding {
         admin.require_auth();
 
         storage::set_admin(&env, &admin);
+        storage::set_foundation(&env, &foundation);
         storage::set_name(&env, &name);
         storage::set_goal(&env, goal);
         storage::set_deadline(&env, deadline);
@@ -179,7 +181,8 @@ impl Crowdfunding {
         let amount = storage::get_total_raised(&env);
         let token = storage::get_token(&env);
         let token_client = token::Client::new(&env, &token);
-        token_client.transfer(&env.current_contract_address(), &admin, &amount);
+        let foundation = storage::get_foundation(&env);
+        token_client.transfer(&env.current_contract_address(), &foundation, &amount);
 
         storage::set_status(&env, &Status::Withdrawn);
         events::withdrawn(&env, &admin, amount);
@@ -327,3 +330,4 @@ impl Crowdfunding {
         }
         Ok(storage::get_token(&env))
     }
+}
