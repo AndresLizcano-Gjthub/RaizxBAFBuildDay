@@ -402,3 +402,18 @@ fn initialize_rejects_zero_goal() {
     let result = client.try_initialize(&admin, &name, &0i128, &deadline, &token);
     assert_eq!(result, Err(Ok(Error::InvalidGoal)));
 }
+
+#[test]
+fn withdraw_sends_funds_to_foundation() {
+    let s = setup();
+    let donor = Address::generate(&s.env);
+    fund(&s, &donor, 50);
+
+    s.client.contribute(&donor, &(50 * STROOPS_PER_XLM));
+    s.client.withdraw();
+
+    assert_eq!(s.token_client.balance(&s.foundation), 50 * STROOPS_PER_XLM);
+    assert_eq!(s.token_client.balance(&s.admin), 0);
+    assert_eq!(s.token_client.balance(&s.contract), 0);
+    assert_eq!(s.client.get_status().status, Status::Withdrawn);
+}
