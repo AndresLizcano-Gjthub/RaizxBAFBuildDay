@@ -73,3 +73,12 @@ pub fn expired(env: &Env, total_raised: i128) {
 pub fn deadline_extended(env: &Env, new_deadline: u64) {
     DeadlineExtendedEvent { new_deadline }.publish(env);
 }
+
+#[contractevent(topics = ["goal_verified"])]
+pub struct GoalVerifiedEvent {
+    pub total_raised: i128,
+}
+
+pub fn goal_verified(env: &Env, total_raised: i128) {
+    GoalVerifiedEvent { total_raised }.publish(env);
+}

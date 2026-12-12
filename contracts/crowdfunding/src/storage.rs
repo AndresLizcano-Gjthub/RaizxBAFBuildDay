@@ -13,6 +13,7 @@ const CONTRIBUTION_BUMP_AMOUNT: u32 = 120 * 17280; // ~120 days
 pub enum DataKey {
     Admin,
     Foundation,
+    Verified,
     Name,
     Goal,
     Deadline,
@@ -126,4 +127,14 @@ pub fn set_foundation(env: &Env, foundation: &Address) {
 
 pub fn get_foundation(env: &Env) -> Address {
     env.storage().instance().get(&DataKey::Foundation).unwrap()
+}
+pub fn set_verified(env: &Env) {
+    env.storage().instance().set(&DataKey::Verified, &true);
+}
+
+pub fn is_verified(env: &Env) -> bool {
+    env.storage()
+        .instance()
+        .get(&DataKey::Verified)
+        .unwrap_or(false)
 }
