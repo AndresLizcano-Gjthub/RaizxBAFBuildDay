@@ -22,6 +22,7 @@ import { Status } from "@/lib/crowdfunding";
 import { formatXlm } from "@/lib/format";
 import { Transparencia } from "./components/Transparencia";
 import { Faltante } from "./components/Faltante"; 
+import { Impacto } from "./components/Impacto";
 export default function Page() {
   return (
     <WalletProvider>
@@ -182,6 +183,7 @@ function Main() {
             <aside className="flex min-w-0 flex-col gap-6">
               <Faltante raised={raisedStroops} goal={goalStroops} />
               <Transparencia contractId={instance.contractId} refreshKey={refreshCount} />
+              <Impacto percentBps={percentBps} />
               <div className="hard-card p-6 sm:p-8">
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">
                   {isCompleted
