@@ -14,6 +14,7 @@ const BASE_TIMESTAMP: u64 = 1_700_000_000;
 struct Setup<'a> {
     env: Env,
     admin: Address,
+    foundation: Address,
     contract: Address,
     client: CrowdfundingClient<'a>,
     token: Address,
@@ -36,6 +37,7 @@ fn setup_with_goal_and_deadline(goal_xlm: i128, deadline_offset: u64) -> Setup<'
     env.mock_all_auths();
 
     let admin = Address::generate(&env);
+    let foundation = Address::generate(&env);
     let token_issuer = Address::generate(&env);
     let token_contract = env.register_stellar_asset_contract_v2(token_issuer);
     let token = token_contract.address();
@@ -49,11 +51,12 @@ fn setup_with_goal_and_deadline(goal_xlm: i128, deadline_offset: u64) -> Setup<'
     let deadline = env.ledger().timestamp() + deadline_offset;
 
     let name = String::from_str(&env, "Vaca de prueba");
-    client.initialize(&admin, &name, &goal, &deadline, &token);
+    client.initialize(&admin, &name, &goal, &deadline, &token, &foundation);
 
     Setup {
         env,
         admin,
+        foundation,
         contract,
         client,
         token,
@@ -93,7 +96,7 @@ fn initialize_cannot_be_called_twice() {
     let name = String::from_str(&s.env, "second");
     let result = s
         .client
-        .try_initialize(&s.admin, &name, &s.goal, &s.deadline, &s.token);
+        .try_initialize(&s.admin, &name, &s.goal, &s.deadline, &s.token, &s.foundation);
     assert_eq!(result, Err(Ok(Error::AlreadyInitialized)));
 }
 
@@ -250,8 +253,8 @@ fn withdraw_panics_without_admin_auth() {
     let goal = 50 * STROOPS_PER_XLM;
     let deadline = env.ledger().timestamp() + 3600;
     let name = String::from_str(&env, "vaca");
-
-    client.initialize(&admin, &name, &goal, &deadline, &token);
+    let foundation = Address::generate(&env);
+    client.initialize(&admin, &name, &goal, &deadline, &token, &foundation);
     token_admin.mint(&attacker, &(100 * STROOPS_PER_XLM));
     client.contribute(&attacker, &(50 * STROOPS_PER_XLM));
     assert_eq!(client.get_status().status, Status::Completed);
@@ -370,6 +373,7 @@ fn initialize_rejects_past_deadline() {
     let name = String::from_str(&env, "vaca");
 
     let past_deadline = env.ledger().timestamp() - 1;
+    let foundation = Address::generate(&env);
     let result = client.try_initialize(
         &admin,
         &name,
@@ -394,7 +398,7 @@ fn initialize_rejects_zero_goal() {
     let client = CrowdfundingClient::new(&env, &contract);
     let name = String::from_str(&env, "vaca");
     let deadline = env.ledger().timestamp() + 3600;
-
+    let foundation = Address::generate(&env);
     let result = client.try_initialize(&admin, &name, &0i128, &deadline, &token);
     assert_eq!(result, Err(Ok(Error::InvalidGoal)));
 }
