@@ -264,6 +264,7 @@ impl Crowdfunding {
         if env.ledger().timestamp() < limit {
             return Err(Error::DeadlineNotReached);
         }
+            storage::set_status(&env, &Status::Failed);
         let total = storage::get_total_raised(&env);
         events::expired(&env, total);
         storage::extend_instance_ttl(&env);
