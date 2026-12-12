@@ -184,3 +184,8 @@ export async function verificarMeta(
         .sendTransactionResponse?.hash ?? "",
   };
 }
+export async function fetchTransparencia(contractId: string) {
+  const client = readOnlyClient(contractId);
+  const [f, v] = await Promise.all([client.fundacion(), client.meta_verificada()]);
+  return { fundacion: unwrapResult<string>(f.result), verificada: Boolean(v.result) };
+}
