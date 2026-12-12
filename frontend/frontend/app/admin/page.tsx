@@ -204,9 +204,9 @@ function Admin() {
             onClick={onVerify}
           />
           <ActionCard
-            title="Retirar fondos"
-            description="Solo disponible cuando el estado es Completed. Transfiere todo lo recaudado a la wallet del admin y cierra la vaca como Withdrawn."
-            cta={busy === "withdraw" ? "Firmando…" : "Retirar"}
+            title="Entregar a la fundacion"
+            description="Disponible con la meta juntada y verificada. Envia todo lo recaudado a la fundacion."
+            cta={busy === "withdraw" ? "Firmando…" : "Entregar"}
             tone="amarillo"
             disabled={!canWithdraw || busy !== null}
             disabledReason={
@@ -217,14 +217,14 @@ function Admin() {
             onClick={onWithdraw}
           />
           <ActionCard
-            title="Entregar a la fundacion"
-            description="Disponible con la meta juntada y verificada. Envia todo lo recaudado a la fundacion."
+            title="Marcar como fallida"
+            description="Si vence el plazo sin meta o sin verificacion, habilita la devolucion a los donantes."
             cta={busy === "check" ? "Firmando…" : "Marcar Failed"}
             tone="rojo"
             disabled={!canCheckExpiration || busy !== null}
             disabledReason={
               !canCheckExpiration
-                ? "Disponible solo después del deadline si el estado sigue Active."
+                ? "Disponible solo cuando vence el plazo."
                 : undefined
             }
             onClick={onCheckExpiration}
