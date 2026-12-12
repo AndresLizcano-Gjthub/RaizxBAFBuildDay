@@ -197,6 +197,7 @@ fn withdraw_succeeds_when_goal_reached() {
     fund(&s, &alice, 100);
 
     s.client.contribute(&alice, &(50 * STROOPS_PER_XLM));
+    s.client.verificar_meta();
     let withdrawn = s.client.withdraw();
     assert_eq!(withdrawn, 50 * STROOPS_PER_XLM);
     assert_eq!(s.token_client.balance(&s.admin), 50 * STROOPS_PER_XLM);
@@ -224,6 +225,7 @@ fn withdraw_records_admin_as_required_authorizer() {
     let alice = Address::generate(&s.env);
     fund(&s, &alice, 100);
     s.client.contribute(&alice, &(50 * STROOPS_PER_XLM));
+    s.client.verificar_meta();
     s.client.withdraw();
 
     let auths = s.env.auths();
@@ -410,10 +412,38 @@ fn withdraw_sends_funds_to_foundation() {
     fund(&s, &donor, 50);
 
     s.client.contribute(&donor, &(50 * STROOPS_PER_XLM));
+    s.client.verificar_meta();
     s.client.withdraw();
 
     assert_eq!(s.token_client.balance(&s.foundation), 50 * STROOPS_PER_XLM);
     assert_eq!(s.token_client.balance(&s.admin), 0);
     assert_eq!(s.token_client.balance(&s.contract), 0);
     assert_eq!(s.client.get_status().status, Status::Withdrawn);
+}
+
+#[test]
+fn withdraw_without_verification_fails() {
+    let s = setup();
+    let donor = Address::generate(&s.env);
+    fund(&s, &donor, 50);
+    s.client.contribute(&donor, &(50 * STROOPS_PER_XLM));
+
+    let result = s.client.try_withdraw();
+    assert_eq!(result, Err(Ok(Error::NotVerified)));
+}
+
+#[test]
+fn unverified_goal_allows_refund() {
+    let s = setup();
+    let donor = Address::generate(&s.env);
+    fund(&s, &donor, 50);
+    s.client.contribute(&donor, &(50 * STROOPS_PER_XLM));
+
+    s.env.ledger().with_mut(|li| {
+        li.timestamp = s.deadline + 7 * 24 * 60 * 60 + 1;
+    });
+
+    assert_eq!(s.client.check_expiration(), Status::Failed);
+    s.client.refund(&donor);
+    assert_eq!(s.token_client.balance(&donor), 50 * STROOPS_PER_XLM);
 }
