@@ -169,3 +169,18 @@ export async function connectFreighter(): Promise<string> {
   }
   return (fallback as { address: string }).address;
 }
+
+export async function verificarMeta(
+  contractId: string,
+  publicKey: string
+): Promise<{ hash: string }> {
+  const client = writeClient(contractId, publicKey);
+  const assembled = await client.verificar_meta();
+  const sent = await assembled.signAndSend();
+  unwrapResult<void>(sent.result);
+  return {
+    hash:
+      (sent as { sendTransactionResponse?: { hash?: string } })
+        .sendTransactionResponse?.hash ?? "",
+  };
+}

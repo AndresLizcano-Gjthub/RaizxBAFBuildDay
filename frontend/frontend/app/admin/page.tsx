@@ -14,7 +14,7 @@ import {
   type CrowdfundingInstance,
 } from "@/lib/instances";
 import { useCrowdfunding } from "@/lib/useCrowdfunding";
-import { Status, withdraw, checkExpiration } from "@/lib/crowdfunding";
+import { Status, withdraw, checkExpiration, verificarMeta } from "@/lib/crowdfunding";
 import { formatXlm, truncateAddress } from "@/lib/format";
 
 export default function AdminPage() {
@@ -31,8 +31,7 @@ function Admin() {
   const { publicKey } = useWallet();
   const { snapshot, error, refresh } = useCrowdfunding(instance?.contractId ?? null);
 
-  const [busy, setBusy] = useState<"withdraw" | "check" | null>(null);
-  const [opError, setOpError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<"withdraw" | "check" | "verify" | null>(null);  const [opError, setOpError] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
 
   const isAdmin =
@@ -43,11 +42,14 @@ function Admin() {
   const status = snapshot?.status;
   const stat = status?.status ?? Status.Active;
   const canWithdraw = stat === Status.Completed;
+   const limit =
+    Number(status?.deadline ?? 0) +
+    (stat === Status.Completed ? 7 * 24 * 60 * 60 : 0);
   const canCheckExpiration =
     status !== null &&
     status !== undefined &&
-    stat === Status.Active &&
-    Number(status.now) >= Number(status.deadline);
+    (stat === Status.Active || stat === Status.Completed) &&
+    Number(status.now) >= limit;
 
   const onWithdraw = async () => {
     if (!instance || !publicKey) return;
@@ -60,6 +62,21 @@ function Admin() {
       refresh();
     } catch (err) {
       setOpError(err instanceof Error ? err.message : "Error al retirar");
+    } finally {
+      setBusy(null);
+    }
+  };
+    const onVerify = async () => {
+    if (!instance || !publicKey) return;
+    setOpError(null);
+    setTxHash(null);
+    setBusy("verify");
+    try {
+      const res = await verificarMeta(instance.contractId, publicKey);
+      setTxHash(res.hash);
+      refresh();
+    } catch (err) {
+      setOpError(err instanceof Error ? err.message : "Error al verificar");
     } finally {
       setBusy(null);
     }
@@ -178,6 +195,14 @@ function Admin() {
 
       {isAdmin && (
         <section className="grid gap-6 lg:grid-cols-2">
+       <ActionCard
+            title="Verificar meta"
+            description="Confirma que la meta prometida se cumplio. Sin este paso los fondos no se pueden entregar."
+            cta={busy === "verify" ? "Firmando…" : "Verificar"}
+            tone="amarillo"
+            disabled={!canWithdraw || busy !== null}
+            onClick={onVerify}
+          />
           <ActionCard
             title="Retirar fondos"
             description="Solo disponible cuando el estado es Completed. Transfiere todo lo recaudado a la wallet del admin y cierra la vaca como Withdrawn."
@@ -192,8 +217,8 @@ function Admin() {
             onClick={onWithdraw}
           />
           <ActionCard
-            title="Marcar como expirada"
-            description="Llama check_expiration() para mover el contrato a Failed cuando el deadline pasó sin meta. Habilita refunds para los contribuyentes."
+            title="Entregar a la fundacion"
+            description="Disponible con la meta juntada y verificada. Envia todo lo recaudado a la fundacion."
             cta={busy === "check" ? "Firmando…" : "Marcar Failed"}
             tone="rojo"
             disabled={!canCheckExpiration || busy !== null}
