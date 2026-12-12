@@ -125,9 +125,8 @@ function Main() {
               </h1>
 
               <p className="mt-4 max-w-xl text-base sm:text-lg text-white/70 text-pretty">
-                Una vaca comunitaria con las reglas grabadas en código. Conecta
-                Freighter, aporta lo que quieras, y mira en vivo cómo se llena
-                la meta on-chain.
+                Tu donacion solo llega a la fundacion cuando la meta se
+                cumple. Si no se verifica, vuelve a ti.
               </p>
 
               <div className="mt-10 grid gap-8 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:items-end">
@@ -190,10 +189,10 @@ function Main() {
                 </h3>
                 <p className="mt-2 text-sm text-white/65">
                   {isCompleted
-                    ? "El admin puede retirar los fondos. ¡Gracias por aportar!"
+                    ? "Meta reunida. Falta verificarla para entregar los fondos."
                     : isFailed
-                    ? "El deadline pasó sin alcanzar la meta. Si aportaste, puedes recuperarlo."
-                    : "Contribuye en XLM. Tu Freighter firmará y la transacción se publicará en testnet."}
+                    ? "La meta no se cumplio. Si aportaste, puedes recuperar tu plata."
+                    : "Pon tu parte en XLM de prueba. Firmas con Freighter en testnet."}
                 </p>
                 <div className="mt-5">
                   {isFailed ? (
@@ -245,8 +244,7 @@ function Main() {
       )}
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-6 text-xs text-white/40">
-        <span className="font-mono">QuillaBlocks · Demo Soroban</span>
-        <span className="font-mono">soroban-sdk 26 · stellar-cli 26</span>
+      <span className="font-mono">Meta Cumplida · basado en QuillaBlocks</span>        <span className="font-mono">soroban-sdk 26 · stellar-cli 26</span>
       </footer>
     </main>
   );
@@ -257,12 +255,12 @@ function Brand() {
     <Link href="/" className="group flex items-center gap-3">
       <div className="relative size-10 overflow-hidden rounded-xl bg-gradient-to-br from-rojo via-naranja to-amarillo p-[2px]">
         <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-navy-900 font-black text-amarillo">
-          V
+          M
         </div>
       </div>
       <div className="flex flex-col leading-tight">
-        <span className="text-xs uppercase tracking-[0.3em] text-white/60">QuillaBlocks</span>
-        <span className="font-black uppercase text-white">Vaca · Crowdfunding</span>
+        <span className="text-xs uppercase tracking-[0.3em] text-white/60">Meta Cumplida</span>
+        <span className="font-black uppercase text-white">Donaciones por metas</span>
       </div>
     </Link>
   );
@@ -295,21 +293,21 @@ function Stat({
 }
 
 function HowItWorks() {
-  const steps = [
+ const steps = [
     {
       n: "01",
-      title: "Conecta tu Freighter",
-      body: "Funciona en testnet. Si necesitas fondos, usa Friendbot.",
+      title: "Conecta tu billetera",
+      body: "Usa Freighter en testnet. No se mueve dinero real.",
     },
     {
       n: "02",
-      title: "Aporta cualquier monto",
-      body: "Tu wallet firma una invocación al contrato, no a una cuenta del speaker.",
+      title: "Pon tu parte",
+      body: "Tu aporte queda retenido en el contrato, no en manos de una persona.",
     },
     {
       n: "03",
-      title: "El contrato decide",
-      body: "Si llega a la meta, el admin retira. Si expira sin meta, los aportes vuelven solos.",
+      title: "Se verifica la meta",
+      body: "Si se cumple, la plata llega a la fundacion. Si no, puedes recuperarla.",
     },
   ];
   return (
