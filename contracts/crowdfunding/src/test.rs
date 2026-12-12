@@ -446,3 +446,16 @@ fn unverified_goal_allows_refund() {
     s.client.refund(&donor);
     assert_eq!(s.token_client.balance(&donor), 50 * STROOPS_PER_XLM);
 }
+
+#[test]
+fn donor_can_check_foundation_and_verification() {
+    let s = setup();
+    let donor = Address::generate(&s.env);
+    fund(&s, &donor, 50);
+    assert_eq!(s.client.fundacion(), s.foundation);
+    assert!(!s.client.meta_verificada());
+
+    s.client.contribute(&donor, &(50 * STROOPS_PER_XLM));
+    s.client.verificar_meta();
+    assert!(s.client.meta_verificada());
+}

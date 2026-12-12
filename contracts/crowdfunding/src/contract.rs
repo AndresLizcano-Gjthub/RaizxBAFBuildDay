@@ -326,7 +326,19 @@ impl Crowdfunding {
         }
         storage::get_contributors_count(&env)
     }
+    /// Indica si la meta ya fue verificada. Cualquiera puede consultarlo.
+    pub fn meta_verificada(env: Env) -> bool {
+        storage::is_initialized(&env) && storage::is_verified(&env)
+    }
 
+    /// Cuenta que recibe los fondos, para que el donante pueda revisarla.
+    pub fn fundacion(env: Env) -> Result<Address, Error> {
+        if !storage::is_initialized(&env) {
+            return Err(Error::NotInitialized);
+        }
+        Ok(storage::get_foundation(&env))
+    }
+    
     pub fn admin(env: Env) -> Result<Address, Error> {
         if !storage::is_initialized(&env) {
             return Err(Error::NotInitialized);
