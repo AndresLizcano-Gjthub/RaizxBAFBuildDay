@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Vaca · Crowdfunding on Stellar",
+   title: "Meta Cumplida",
   description:
-    "Demo dApp de crowdfunding sobre Stellar (Soroban). Pon las reglas de la vaca en código.",
+    "Donaciones que llegan a la fundacion solo cuando la meta se verifica.",
 };
 
 export default function RootLayout({
