@@ -23,6 +23,7 @@ import { formatXlm } from "@/lib/format";
 import { Transparencia } from "./components/Transparencia";
 import { Faltante } from "./components/Faltante"; 
 import { Impacto } from "./components/Impacto";
+import { Compartir } from "./components/Compartir";
 export default function Page() {
   return (
     <WalletProvider>
@@ -184,6 +185,7 @@ function Main() {
               <Faltante raised={raisedStroops} goal={goalStroops} />
               <Transparencia contractId={instance.contractId} refreshKey={refreshCount} />
               <Impacto percentBps={percentBps} />
+              <Compartir />
               <div className="hard-card p-6 sm:p-8">
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">
                   {isCompleted
