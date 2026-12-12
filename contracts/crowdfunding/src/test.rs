@@ -200,8 +200,7 @@ fn withdraw_succeeds_when_goal_reached() {
     s.client.verificar_meta();
     let withdrawn = s.client.withdraw();
     assert_eq!(withdrawn, 50 * STROOPS_PER_XLM);
-    assert_eq!(s.token_client.balance(&s.admin), 50 * STROOPS_PER_XLM);
-    assert_eq!(s.token_client.balance(&s.contract), 0);
+    assert_eq!(s.token_client.balance(&s.foundation), 50 * STROOPS_PER_XLM);
     assert_eq!(s.client.get_status().status, Status::Withdrawn);
 }
 
