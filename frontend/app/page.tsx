@@ -20,6 +20,7 @@ import {
 import { useCrowdfunding } from "@/lib/useCrowdfunding";
 import { Status } from "@/lib/crowdfunding";
 import { formatXlm } from "@/lib/format";
+import { Transparencia } from "./components/Transparencia";
 
 export default function Page() {
   return (
@@ -179,6 +180,7 @@ function Main() {
             </div>
 
             <aside className="flex min-w-0 flex-col gap-6">
+              <Transparencia contractId={instance.contractId} refreshKey={refreshCount} />
               <div className="hard-card p-6 sm:p-8">
                 <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">
                   {isCompleted
