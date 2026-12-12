@@ -5,6 +5,9 @@ use soroban_sdk::{
 use crate::events;
 use crate::storage;
 
+// Plazo para verificar la meta despues de la fecha limite: 7 dias
+const VERIFY_WINDOW: u64 = 7 * 24 * 60 * 60;
+
 #[contracttype]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Status {
@@ -41,6 +44,8 @@ pub enum Error {
     DeadlineInPast = 9,
     DeadlineNotReached = 10,
     InvalidGoal = 11,
+    NotVerified = 12,
+    VerificationExpired = 13,
 }
 
 #[contract]
@@ -165,6 +170,25 @@ impl Crowdfunding {
     }
 
     /// Solo admin. Transfiere todos los fondos al admin si la meta se alcanzó.
+        /// El admin confirma que la meta prometida se cumplio.
+    pub fn verificar_meta(env: Env) -> Result<(), Error> {
+        if !storage::is_initialized(&env) {
+            return Err(Error::NotInitialized);
+        }
+        if storage::get_status(&env) != Status::Completed {
+            return Err(Error::NotCompleted);
+        }
+        if env.ledger().timestamp() >= storage::get_deadline(&env) + VERIFY_WINDOW {
+            return Err(Error::VerificationExpired);
+        }
+
+        storage::get_admin(&env).require_auth();
+
+        storage::set_verified(&env);
+        events::goal_verified(&env, storage::get_total_raised(&env));
+        storage::extend_instance_ttl(&env);
+        Ok(())
+    }
     pub fn withdraw(env: Env) -> Result<i128, Error> {
         if !storage::is_initialized(&env) {
             return Err(Error::NotInitialized);
@@ -177,6 +201,10 @@ impl Crowdfunding {
 
         let admin = storage::get_admin(&env);
         admin.require_auth();
+
+        if !storage::is_verified(&env) {
+            return Err(Error::NotVerified);
+        }
 
         let amount = storage::get_total_raised(&env);
         let token = storage::get_token(&env);
@@ -223,17 +251,19 @@ impl Crowdfunding {
             return Err(Error::NotInitialized);
         }
 
-        let status = storage::get_status(&env);
-        if status != Status::Active {
+                let status = storage::get_status(&env);
+        let mut limit = storage::get_deadline(&env);
+
+        if status == Status::Completed && !storage::is_verified(&env) {
+            // Meta juntada pero sin verificar: se espera el plazo extra
+            limit += VERIFY_WINDOW;
+        } else if status != Status::Active {
             return Ok(status);
         }
 
-        let deadline = storage::get_deadline(&env);
-        if env.ledger().timestamp() < deadline {
+        if env.ledger().timestamp() < limit {
             return Err(Error::DeadlineNotReached);
         }
-
-        storage::set_status(&env, &Status::Failed);
         let total = storage::get_total_raised(&env);
         events::expired(&env, total);
         storage::extend_instance_ttl(&env);
