@@ -191,7 +191,7 @@ function Main() {
                   {isCompleted
                     ? "Meta alcanzada"
                     : isFailed
-                    ? "Vaca expirada"
+                    ? "Meta no cumplida"
                     : "Aportar"}
                 </h3>
                 <p className="mt-2 text-sm text-white/65">

@@ -43,7 +43,7 @@ export function RefundButton({ contractId, refreshKey, onSuccess }: Props) {
   if (contribution <= 0n) {
     return (
       <p className="text-sm text-white/60">
-        No tienes aportes pendientes en esta vaca.
+        No tienes aportes pendientes en esta campaña.
       </p>
     );
   }

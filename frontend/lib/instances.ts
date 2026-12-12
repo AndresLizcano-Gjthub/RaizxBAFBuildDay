@@ -16,13 +16,13 @@ export const INSTANCES: CrowdfundingInstance[] = [
   {
     id: "active",
     label: "Pool Comunitario",
-    description: "La vaca de la sesión — contribuye aquí",
+    description: "Dona a la fundación y sigue la meta",
     contractId: ACTIVE,
   },
   {
     id: "expired",
-    label: "Demo del speaker",
-    description: "Meta baja, para demostrar withdraw en vivo",
+    label: "Demo de entrega",
+    description: "Meta baja, para mostrar la entrega a la fundación",
     contractId: EXPIRED,
   },
 ].filter((i) => i.contractId.length > 0) as CrowdfundingInstance[];

@@ -50,7 +50,7 @@ export function ContributeForm({
       const stroops = xlmToStroops(amount);
       if (stroops <= 0n) throw new Error("El monto debe ser mayor que 0");
       if (stroops > xlmToStroops(String(MAX_XLM)))
-        throw new Error(`El aporte máximo es ${MAX_XLM} XLM, para que la vaca alcance para todos`);
+        throw new Error(`El aporte máximo es ${MAX_XLM} XLM, para que la meta alcance para todos`);
       const res = await contribute(contractId, publicKey, stroops);
       setTxHash(res.hash);
       onSuccess?.();
