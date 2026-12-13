@@ -34,7 +34,7 @@ if (typeof window !== "undefined") {
 export const networks = {
   testnet: {
     networkPassphrase: "Test SDF Network ; September 2015",
-    contractId: "CDWRAOIW5HEKMFZ62JN4CIW6DCAQFU2PLZX4RKJMRPIFKDZW5ZK2NNSO",
+    contractId: "CBUIFCXC55VAAGMVIHTHGCGVMGUG7RA4TSR6GBWOR42J5RGMZR5BVHE6",
   }
 } as const
 
@@ -44,7 +44,8 @@ export const networks = {
 
 
 
-export type DataKey = {tag: "Admin", values: void} | {tag: "Name", values: void} | {tag: "Goal", values: void} | {tag: "Deadline", values: void} | {tag: "TotalRaised", values: void} | {tag: "Status", values: void} | {tag: "Token", values: void} | {tag: "Contributors", values: void} | {tag: "Contribution", values: readonly [string]};
+
+export type DataKey = {tag: "Admin", values: void} | {tag: "Foundation", values: void} | {tag: "Verified", values: void} | {tag: "Name", values: void} | {tag: "Goal", values: void} | {tag: "Deadline", values: void} | {tag: "TotalRaised", values: void} | {tag: "Status", values: void} | {tag: "Token", values: void} | {tag: "Contributors", values: void} | {tag: "Contribution", values: readonly [string]};
 
 export const Errors = {
   1: {message:"AlreadyInitialized"},
@@ -57,7 +58,9 @@ export const Errors = {
   8: {message:"NoContribution"},
   9: {message:"DeadlineInPast"},
   10: {message:"DeadlineNotReached"},
-  11: {message:"InvalidGoal"}
+  11: {message:"InvalidGoal"},
+  12: {message:"NotVerified"},
+  13: {message:"VerificationExpired"}
 }
 
 export enum Status {
@@ -112,9 +115,14 @@ export interface Client {
 
   /**
    * Construct and simulate a withdraw transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Solo admin. Transfiere todos los fondos al admin si la meta se alcanzó.
    */
   withdraw: (options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
+
+  /**
+   * Construct and simulate a fundacion transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Cuenta que recibe los fondos, para que el donante pueda revisarla.
+   */
+  fundacion: (options?: MethodOptions) => Promise<AssembledTransaction<Result<string>>>
 
   /**
    * Construct and simulate a contribute transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -134,7 +142,7 @@ export interface Client {
    * Inicializa el crowdfunding. Solo se puede llamar una vez. La firma del
    * admin se requiere para que la primera llamada sea explícitamente suya.
    */
-  initialize: ({admin, name, goal, deadline, token}: {admin: string, name: string, goal: i128, deadline: u64, token: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+  initialize: ({admin, name, goal, deadline, token, foundation}: {admin: string, name: string, goal: i128, deadline: u64, token: string, foundation: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a total_raised transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -142,11 +150,24 @@ export interface Client {
   total_raised: (options?: MethodOptions) => Promise<AssembledTransaction<i128>>
 
   /**
+   * Construct and simulate a verificar_meta transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Solo admin. Transfiere todos los fondos al admin si la meta se alcanzó.
+   * El admin confirma que la meta prometida se cumplio.
+   */
+  verificar_meta: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a extend_deadline transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Solo admin. Extiende el deadline. El nuevo deadline debe ser posterior al actual.
    * Solo permitido si el crowdfunding sigue Active.
    */
   extend_deadline: ({new_deadline}: {new_deadline: u64}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
+   * Construct and simulate a meta_verificada transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Indica si la meta ya fue verificada. Cualquiera puede consultarlo.
+   */
+  meta_verificada: (options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a check_expiration transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -188,23 +209,27 @@ export class Client extends ContractClient {
         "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",
+        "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",
-        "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",
+        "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",
+        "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",
         "AAAAAAAAAAAAAAAEZ29hbAAAAAAAAAABAAAD6QAAAAsAAAAD",
         "AAAAAAAAAAAAAAAEbmFtZQAAAAAAAAABAAAD6QAAABAAAAAD",
-        "AAAAAQAAAAAAAAAAAAAAClN0YXR1c0luZm8AAAAAAAcAAAAAAAAADGNvbnRyaWJ1dG9ycwAAAAQAAAAAAAAACGRlYWRsaW5lAAAABgAAAAAAAAAEZ29hbAAAAAsAAAAAAAAAA25vdwAAAAAGAAAAAAAAAAtwZXJjZW50X2JwcwAAAAAEAAAAAAAAAAZzdGF0dXMAAAAAB9AAAAAGU3RhdHVzAAAAAAAAAAAADHRvdGFsX3JhaXNlZAAAAAs=",
         "AAAAAAAAAAAAAAAFYWRtaW4AAAAAAAAAAAAAAQAAA+kAAAATAAAAAw==",
         "AAAAAAAAAAAAAAAFdG9rZW4AAAAAAAAAAAAAAQAAA+kAAAATAAAAAw==",
         "AAAAAAAAAElEZXZ1ZWx2ZSBhIGBmcm9tYCBsbyBxdWUgYXBvcnTDsyBzaSBlbCBjcm93ZGZ1bmRpbmcgdGVybWluw7MgY29tbyBGYWlsZWQuAAAAAAAABnJlZnVuZAAAAAAAAQAAAAAAAAAEZnJvbQAAABMAAAABAAAD6QAAAAsAAAAD",
         "AAAAAAAAAAAAAAAIZGVhZGxpbmUAAAAAAAAAAQAAA+kAAAAGAAAAAw==",
-        "AAAAAAAAAEhTb2xvIGFkbWluLiBUcmFuc2ZpZXJlIHRvZG9zIGxvcyBmb25kb3MgYWwgYWRtaW4gc2kgbGEgbWV0YSBzZSBhbGNhbnrDsy4AAAAId2l0aGRyYXcAAAAAAAAAAQAAA+kAAAALAAAAAw==",
+        "AAAAAAAAAAAAAAAId2l0aGRyYXcAAAAAAAAAAQAAA+kAAAALAAAAAw==",
+        "AAAAAAAAAEJDdWVudGEgcXVlIHJlY2liZSBsb3MgZm9uZG9zLCBwYXJhIHF1ZSBlbCBkb25hbnRlIHB1ZWRhIHJldmlzYXJsYS4AAAAAAAlmdW5kYWNpb24AAAAAAAAAAAAAAQAAA+kAAAATAAAAAw==",
         "AAAAAAAAAHlBcG9ydGEgYGFtb3VudGAgYWwgY3Jvd2RmdW5kaW5nLiBSZXF1aWVyZSBhdXRvcml6YWNpw7NuIGRlIGBmcm9tYC4KVHJhbnNmaWVyZSBlbCB0b2tlbiBhbCBjb250cmF0byB5IGFjdHVhbGl6YSBlbCBlc3RhZG8uAAAAAAAACmNvbnRyaWJ1dGUAAAAAAAIAAAAAAAAABGZyb20AAAATAAAAAAAAAAZhbW91bnQAAAAAAAsAAAABAAAD6QAAAAIAAAAD",
         "AAAAAAAAADtFc3RhZG8gY29tcGxldG8gZGVsIGNyb3dkZnVuZGluZywgbGlzdG8gcGFyYSBtb3N0cmFyIGVuIFVJLgAAAAAKZ2V0X3N0YXR1cwAAAAAAAAAAAAEAAAPpAAAH0AAAAApTdGF0dXNJbmZvAAAAAAAD",
-        "AAAAAAAAAI5JbmljaWFsaXphIGVsIGNyb3dkZnVuZGluZy4gU29sbyBzZSBwdWVkZSBsbGFtYXIgdW5hIHZlei4gTGEgZmlybWEgZGVsCmFkbWluIHNlIHJlcXVpZXJlIHBhcmEgcXVlIGxhIHByaW1lcmEgbGxhbWFkYSBzZWEgZXhwbMOtY2l0YW1lbnRlIHN1eWEuAAAAAAAKaW5pdGlhbGl6ZQAAAAAABQAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAAAAAARuYW1lAAAAEAAAAAAAAAAEZ29hbAAAAAsAAAAAAAAACGRlYWRsaW5lAAAABgAAAAAAAAAFdG9rZW4AAAAAAAATAAAAAQAAA+kAAAACAAAAAw==",
+        "AAAAAAAAAI5JbmljaWFsaXphIGVsIGNyb3dkZnVuZGluZy4gU29sbyBzZSBwdWVkZSBsbGFtYXIgdW5hIHZlei4gTGEgZmlybWEgZGVsCmFkbWluIHNlIHJlcXVpZXJlIHBhcmEgcXVlIGxhIHByaW1lcmEgbGxhbWFkYSBzZWEgZXhwbMOtY2l0YW1lbnRlIHN1eWEuAAAAAAAKaW5pdGlhbGl6ZQAAAAAABgAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAAAAAARuYW1lAAAAEAAAAAAAAAAEZ29hbAAAAAsAAAAAAAAACGRlYWRsaW5lAAAABgAAAAAAAAAFdG9rZW4AAAAAAAATAAAAAAAAAApmb3VuZGF0aW9uAAAAAAATAAAAAQAAA+kAAAACAAAAAw==",
         "AAAAAAAAAAAAAAAMdG90YWxfcmFpc2VkAAAAAAAAAAEAAAAL",
+        "AAAAAAAAAHxTb2xvIGFkbWluLiBUcmFuc2ZpZXJlIHRvZG9zIGxvcyBmb25kb3MgYWwgYWRtaW4gc2kgbGEgbWV0YSBzZSBhbGNhbnrDsy4KRWwgYWRtaW4gY29uZmlybWEgcXVlIGxhIG1ldGEgcHJvbWV0aWRhIHNlIGN1bXBsaW8uAAAADnZlcmlmaWNhcl9tZXRhAAAAAAAAAAAAAQAAA+kAAAACAAAAAw==",
         "AAAAAAAAAIFTb2xvIGFkbWluLiBFeHRpZW5kZSBlbCBkZWFkbGluZS4gRWwgbnVldm8gZGVhZGxpbmUgZGViZSBzZXIgcG9zdGVyaW9yIGFsIGFjdHVhbC4KU29sbyBwZXJtaXRpZG8gc2kgZWwgY3Jvd2RmdW5kaW5nIHNpZ3VlIEFjdGl2ZS4AAAAAAAAPZXh0ZW5kX2RlYWRsaW5lAAAAAAEAAAAAAAAADG5ld19kZWFkbGluZQAAAAYAAAABAAAD6QAAAAIAAAAD",
+        "AAAAAAAAAEJJbmRpY2Egc2kgbGEgbWV0YSB5YSBmdWUgdmVyaWZpY2FkYS4gQ3VhbHF1aWVyYSBwdWVkZSBjb25zdWx0YXJsby4AAAAAAA9tZXRhX3ZlcmlmaWNhZGEAAAAAAAAAAAEAAAAB",
         "AAAAAAAAAHZDdWFscXVpZXJhIHB1ZWRlIGxsYW1hcmxvLiBTaSBlbCBkZWFkbGluZSBwYXPDsyB5IGVsIGVzdGFkbyBzaWd1ZSBBY3RpdmUsCmxvIG1hcmNhIGNvbW8gRmFpbGVkIHBhcmEgaGFiaWxpdGFyIHJlZnVuZHMuAAAAAAAQY2hlY2tfZXhwaXJhdGlvbgAAAAAAAAABAAAD6QAAB9AAAAAGU3RhdHVzAAAAAAAD",
         "AAAAAAAAAAAAAAAQZ2V0X2NvbnRyaWJ1dGlvbgAAAAEAAAAAAAAABGFkZHIAAAATAAAAAQAAAAs=",
         "AAAAAAAAAAAAAAASdG90YWxfY29udHJpYnV0b3JzAAAAAAAAAAAAAQAAAAQ=" ]),
@@ -219,11 +244,14 @@ export class Client extends ContractClient {
         refund: this.txFromJSON<Result<i128>>,
         deadline: this.txFromJSON<Result<u64>>,
         withdraw: this.txFromJSON<Result<i128>>,
+        fundacion: this.txFromJSON<Result<string>>,
         contribute: this.txFromJSON<Result<void>>,
         get_status: this.txFromJSON<Result<StatusInfo>>,
         initialize: this.txFromJSON<Result<void>>,
         total_raised: this.txFromJSON<i128>,
+        verificar_meta: this.txFromJSON<Result<void>>,
         extend_deadline: this.txFromJSON<Result<void>>,
+        meta_verificada: this.txFromJSON<boolean>,
         check_expiration: this.txFromJSON<Result<Status>>,
         get_contribution: this.txFromJSON<i128>,
         total_contributors: this.txFromJSON<u32>

@@ -1,0 +1,97 @@
+import { Buffer } from "buffer";
+import { Client as ContractClient, Spec as ContractSpec, } from "@stellar/stellar-sdk/contract";
+export * from "@stellar/stellar-sdk";
+export * as contract from "@stellar/stellar-sdk/contract";
+export * as rpc from "@stellar/stellar-sdk/rpc";
+if (typeof window !== "undefined") {
+    //@ts-ignore Buffer exists
+    window.Buffer = window.Buffer || Buffer;
+}
+export const networks = {
+    testnet: {
+        networkPassphrase: "Test SDF Network ; September 2015",
+        contractId: "CBUIFCXC55VAAGMVIHTHGCGVMGUG7RA4TSR6GBWOR42J5RGMZR5BVHE6",
+    }
+};
+export const Errors = {
+    1: { message: "AlreadyInitialized" },
+    2: { message: "NotInitialized" },
+    3: { message: "InvalidAmount" },
+    4: { message: "DeadlinePassed" },
+    5: { message: "NotActive" },
+    6: { message: "NotCompleted" },
+    7: { message: "NotFailed" },
+    8: { message: "NoContribution" },
+    9: { message: "DeadlineInPast" },
+    10: { message: "DeadlineNotReached" },
+    11: { message: "InvalidGoal" },
+    12: { message: "NotVerified" },
+    13: { message: "VerificationExpired" }
+};
+export var Status;
+(function (Status) {
+    Status[Status["Active"] = 0] = "Active";
+    Status[Status["Completed"] = 1] = "Completed";
+    Status[Status["Failed"] = 2] = "Failed";
+    Status[Status["Withdrawn"] = 3] = "Withdrawn";
+})(Status || (Status = {}));
+export class Client extends ContractClient {
+    options;
+    static async deploy(
+    /** Options for initializing a Client as well as for calling a method, with extras specific to deploying. */
+    options) {
+        return ContractClient.deploy(null, options);
+    }
+    constructor(options) {
+        super(new ContractSpec(["AAAABQAAAAAAAAAAAAAADEV4cGlyZWRFdmVudAAAAAEAAAAHZXhwaXJlZAAAAAABAAAAAAAAAAx0b3RhbF9yYWlzZWQAAAALAAAAAAAAAAI=",
+            "AAAABQAAAAAAAAAAAAAADVJlZnVuZGVkRXZlbnQAAAAAAAABAAAACHJlZnVuZGVkAAAAAgAAAAAAAAAEZnJvbQAAABMAAAABAAAAAAAAAAZhbW91bnQAAAAAAAsAAAAAAAAAAg==",
+            "AAAABQAAAAAAAAAAAAAADldpdGhkcmF3bkV2ZW50AAAAAAABAAAACXdpdGhkcmF3bgAAAAAAAAIAAAAAAAAABWFkbWluAAAAAAAAEwAAAAEAAAAAAAAABmFtb3VudAAAAAAACwAAAAAAAAAC",
+            "AAAABQAAAAAAAAAAAAAAD0NvbnRyaWJ1dGVFdmVudAAAAAABAAAACmNvbnRyaWJ1dGUAAAAAAAMAAAAAAAAABGZyb20AAAATAAAAAQAAAAAAAAAGYW1vdW50AAAAAAALAAAAAAAAAAAAAAAMdG90YWxfcmFpc2VkAAAACwAAAAAAAAAC",
+            "AAAABQAAAAAAAAAAAAAAEEdvYWxSZWFjaGVkRXZlbnQAAAABAAAADGdvYWxfcmVhY2hlZAAAAAEAAAAAAAAADHRvdGFsX3JhaXNlZAAAAAsAAAAAAAAAAg==",
+            "AAAABQAAAAAAAAAAAAAAEUdvYWxWZXJpZmllZEV2ZW50AAAAAAAAAQAAAA1nb2FsX3ZlcmlmaWVkAAAAAAAAAQAAAAAAAAAMdG90YWxfcmFpc2VkAAAACwAAAAAAAAAC",
+            "AAAABQAAAAAAAAAAAAAAFURlYWRsaW5lRXh0ZW5kZWRFdmVudAAAAAAAAAEAAAARZGVhZGxpbmVfZXh0ZW5kZWQAAAAAAAABAAAAAAAAAAxuZXdfZGVhZGxpbmUAAAAGAAAAAAAAAAI=",
+            "AAAAAgAAAAAAAAAAAAAAB0RhdGFLZXkAAAAACwAAAAAAAAAAAAAABUFkbWluAAAAAAAAAAAAAAAAAAAKRm91bmRhdGlvbgAAAAAAAAAAAAAAAAAIVmVyaWZpZWQAAAAAAAAAAAAAAAROYW1lAAAAAAAAAAAAAAAER29hbAAAAAAAAAAAAAAACERlYWRsaW5lAAAAAAAAAAAAAAALVG90YWxSYWlzZWQAAAAAAAAAAAAAAAAGU3RhdHVzAAAAAAAAAAAAAAAAAAVUb2tlbgAAAAAAAAAAAAAAAAAADENvbnRyaWJ1dG9ycwAAAAEAAAAAAAAADENvbnRyaWJ1dGlvbgAAAAEAAAAT",
+            "AAAABAAAAAAAAAAAAAAABUVycm9yAAAAAAAADQAAAAAAAAASQWxyZWFkeUluaXRpYWxpemVkAAAAAAABAAAAAAAAAA5Ob3RJbml0aWFsaXplZAAAAAAAAgAAAAAAAAANSW52YWxpZEFtb3VudAAAAAAAAAMAAAAAAAAADkRlYWRsaW5lUGFzc2VkAAAAAAAEAAAAAAAAAAlOb3RBY3RpdmUAAAAAAAAFAAAAAAAAAAxOb3RDb21wbGV0ZWQAAAAGAAAAAAAAAAlOb3RGYWlsZWQAAAAAAAAHAAAAAAAAAA5Ob0NvbnRyaWJ1dGlvbgAAAAAACAAAAAAAAAAORGVhZGxpbmVJblBhc3QAAAAAAAkAAAAAAAAAEkRlYWRsaW5lTm90UmVhY2hlZAAAAAAACgAAAAAAAAALSW52YWxpZEdvYWwAAAAACwAAAAAAAAALTm90VmVyaWZpZWQAAAAADAAAAAAAAAATVmVyaWZpY2F0aW9uRXhwaXJlZAAAAAAN",
+            "AAAAAwAAAAAAAAAAAAAABlN0YXR1cwAAAAAABAAAAAAAAAAGQWN0aXZlAAAAAAAAAAAAAAAAAAlDb21wbGV0ZWQAAAAAAAABAAAAAAAAAAZGYWlsZWQAAAAAAAIAAAAAAAAACVdpdGhkcmF3bgAAAAAAAAM=",
+            "AAAAAQAAAAAAAAAAAAAAClN0YXR1c0luZm8AAAAAAAcAAAAAAAAADGNvbnRyaWJ1dG9ycwAAAAQAAAAAAAAACGRlYWRsaW5lAAAABgAAAAAAAAAEZ29hbAAAAAsAAAAAAAAAA25vdwAAAAAGAAAAAAAAAAtwZXJjZW50X2JwcwAAAAAEAAAAAAAAAAZzdGF0dXMAAAAAB9AAAAAGU3RhdHVzAAAAAAAAAAAADHRvdGFsX3JhaXNlZAAAAAs=",
+            "AAAAAAAAAAAAAAAEZ29hbAAAAAAAAAABAAAD6QAAAAsAAAAD",
+            "AAAAAAAAAAAAAAAEbmFtZQAAAAAAAAABAAAD6QAAABAAAAAD",
+            "AAAAAAAAAAAAAAAFYWRtaW4AAAAAAAAAAAAAAQAAA+kAAAATAAAAAw==",
+            "AAAAAAAAAAAAAAAFdG9rZW4AAAAAAAAAAAAAAQAAA+kAAAATAAAAAw==",
+            "AAAAAAAAAElEZXZ1ZWx2ZSBhIGBmcm9tYCBsbyBxdWUgYXBvcnTDsyBzaSBlbCBjcm93ZGZ1bmRpbmcgdGVybWluw7MgY29tbyBGYWlsZWQuAAAAAAAABnJlZnVuZAAAAAAAAQAAAAAAAAAEZnJvbQAAABMAAAABAAAD6QAAAAsAAAAD",
+            "AAAAAAAAAAAAAAAIZGVhZGxpbmUAAAAAAAAAAQAAA+kAAAAGAAAAAw==",
+            "AAAAAAAAAAAAAAAId2l0aGRyYXcAAAAAAAAAAQAAA+kAAAALAAAAAw==",
+            "AAAAAAAAAEJDdWVudGEgcXVlIHJlY2liZSBsb3MgZm9uZG9zLCBwYXJhIHF1ZSBlbCBkb25hbnRlIHB1ZWRhIHJldmlzYXJsYS4AAAAAAAlmdW5kYWNpb24AAAAAAAAAAAAAAQAAA+kAAAATAAAAAw==",
+            "AAAAAAAAAHlBcG9ydGEgYGFtb3VudGAgYWwgY3Jvd2RmdW5kaW5nLiBSZXF1aWVyZSBhdXRvcml6YWNpw7NuIGRlIGBmcm9tYC4KVHJhbnNmaWVyZSBlbCB0b2tlbiBhbCBjb250cmF0byB5IGFjdHVhbGl6YSBlbCBlc3RhZG8uAAAAAAAACmNvbnRyaWJ1dGUAAAAAAAIAAAAAAAAABGZyb20AAAATAAAAAAAAAAZhbW91bnQAAAAAAAsAAAABAAAD6QAAAAIAAAAD",
+            "AAAAAAAAADtFc3RhZG8gY29tcGxldG8gZGVsIGNyb3dkZnVuZGluZywgbGlzdG8gcGFyYSBtb3N0cmFyIGVuIFVJLgAAAAAKZ2V0X3N0YXR1cwAAAAAAAAAAAAEAAAPpAAAH0AAAAApTdGF0dXNJbmZvAAAAAAAD",
+            "AAAAAAAAAI5JbmljaWFsaXphIGVsIGNyb3dkZnVuZGluZy4gU29sbyBzZSBwdWVkZSBsbGFtYXIgdW5hIHZlei4gTGEgZmlybWEgZGVsCmFkbWluIHNlIHJlcXVpZXJlIHBhcmEgcXVlIGxhIHByaW1lcmEgbGxhbWFkYSBzZWEgZXhwbMOtY2l0YW1lbnRlIHN1eWEuAAAAAAAKaW5pdGlhbGl6ZQAAAAAABgAAAAAAAAAFYWRtaW4AAAAAAAATAAAAAAAAAARuYW1lAAAAEAAAAAAAAAAEZ29hbAAAAAsAAAAAAAAACGRlYWRsaW5lAAAABgAAAAAAAAAFdG9rZW4AAAAAAAATAAAAAAAAAApmb3VuZGF0aW9uAAAAAAATAAAAAQAAA+kAAAACAAAAAw==",
+            "AAAAAAAAAAAAAAAMdG90YWxfcmFpc2VkAAAAAAAAAAEAAAAL",
+            "AAAAAAAAAHxTb2xvIGFkbWluLiBUcmFuc2ZpZXJlIHRvZG9zIGxvcyBmb25kb3MgYWwgYWRtaW4gc2kgbGEgbWV0YSBzZSBhbGNhbnrDsy4KRWwgYWRtaW4gY29uZmlybWEgcXVlIGxhIG1ldGEgcHJvbWV0aWRhIHNlIGN1bXBsaW8uAAAADnZlcmlmaWNhcl9tZXRhAAAAAAAAAAAAAQAAA+kAAAACAAAAAw==",
+            "AAAAAAAAAIFTb2xvIGFkbWluLiBFeHRpZW5kZSBlbCBkZWFkbGluZS4gRWwgbnVldm8gZGVhZGxpbmUgZGViZSBzZXIgcG9zdGVyaW9yIGFsIGFjdHVhbC4KU29sbyBwZXJtaXRpZG8gc2kgZWwgY3Jvd2RmdW5kaW5nIHNpZ3VlIEFjdGl2ZS4AAAAAAAAPZXh0ZW5kX2RlYWRsaW5lAAAAAAEAAAAAAAAADG5ld19kZWFkbGluZQAAAAYAAAABAAAD6QAAAAIAAAAD",
+            "AAAAAAAAAEJJbmRpY2Egc2kgbGEgbWV0YSB5YSBmdWUgdmVyaWZpY2FkYS4gQ3VhbHF1aWVyYSBwdWVkZSBjb25zdWx0YXJsby4AAAAAAA9tZXRhX3ZlcmlmaWNhZGEAAAAAAAAAAAEAAAAB",
+            "AAAAAAAAAHZDdWFscXVpZXJhIHB1ZWRlIGxsYW1hcmxvLiBTaSBlbCBkZWFkbGluZSBwYXPDsyB5IGVsIGVzdGFkbyBzaWd1ZSBBY3RpdmUsCmxvIG1hcmNhIGNvbW8gRmFpbGVkIHBhcmEgaGFiaWxpdGFyIHJlZnVuZHMuAAAAAAAQY2hlY2tfZXhwaXJhdGlvbgAAAAAAAAABAAAD6QAAB9AAAAAGU3RhdHVzAAAAAAAD",
+            "AAAAAAAAAAAAAAAQZ2V0X2NvbnRyaWJ1dGlvbgAAAAEAAAAAAAAABGFkZHIAAAATAAAAAQAAAAs=",
+            "AAAAAAAAAAAAAAASdG90YWxfY29udHJpYnV0b3JzAAAAAAAAAAAAAQAAAAQ="]), options);
+        this.options = options;
+    }
+    fromJSON = {
+        goal: (this.txFromJSON),
+        name: (this.txFromJSON),
+        admin: (this.txFromJSON),
+        token: (this.txFromJSON),
+        refund: (this.txFromJSON),
+        deadline: (this.txFromJSON),
+        withdraw: (this.txFromJSON),
+        fundacion: (this.txFromJSON),
+        contribute: (this.txFromJSON),
+        get_status: (this.txFromJSON),
+        initialize: (this.txFromJSON),
+        total_raised: (this.txFromJSON),
+        verificar_meta: (this.txFromJSON),
+        extend_deadline: (this.txFromJSON),
+        meta_verificada: (this.txFromJSON),
+        check_expiration: (this.txFromJSON),
+        get_contribution: (this.txFromJSON),
+        total_contributors: (this.txFromJSON)
+    };
+}
