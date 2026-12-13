@@ -10,6 +10,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { azar, limitar, crearRama, crearRegalo, COLORES_LUZ, COLORES_BOLA } from "./modelosNavidad";
 import { LluviaDeRegalos } from "./LluviaDeRegalos";
+import { agregarPaisaje } from "./paisajeNavidad";
 
 function montarEscena(caja: HTMLDivElement, meta: { current: number }, alCompletar: () => void) {
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -162,6 +163,8 @@ function montarEscena(caja: HTMLDivElement, meta: { current: number }, alComplet
   const nevada = new THREE.Points(copos, copo);
   escena.add(nevada);
 
+  const animarPaisaje = agregarPaisaje(escena);
+
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(escena, camara));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.5, 0.45, 0.9));
@@ -275,6 +278,7 @@ function montarEscena(caja: HTMLDivElement, meta: { current: number }, alComplet
     const desde = camara.position.clone().sub(control.target).setLength(lejos);
     camara.position.copy(control.target).add(desde);
     control.update();
+    animarPaisaje(quieto ? 0 : t);
     composer.render();
   };
   animar();
