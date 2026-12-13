@@ -1,7 +1,7 @@
 /* Estilo sobrio de la pagina publica: fondo blanco, un solo color */
 html:has(.sobrio), body:has(.sobrio) { height: auto; min-height: 100%; background: #0b2118; color: #f6efdf; }
 body:has(.sobrio)::before { display: none; }
-.sobrio { max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.55; }
+.sobrio { max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.55; }
 .sobrio a { color: #e8c36a; text-decoration: underline; text-underline-offset: 3px; }
 .sobrio .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 0; border-bottom: 1px solid rgba(217,164,65,.28); }
 .sobrio .barra-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; }
@@ -53,3 +53,25 @@ html:has(.sobrio) body { background: radial-gradient(900px 500px at 50% 0, #1540
 .sobrio .avance { height: 12px; border-radius: 6px; }
 .sobrio .avance div { background: linear-gradient(90deg, #b3202c, #e8c36a); }
 .sobrio .escena { margin-top: 20px; }
+
+/* Ambiente navideno */
+.sobrio .para { color: #e8c36a; font-style: italic; font-family: Georgia, "Times New Roman", serif; font-size: 18px; margin-bottom: 4px; }
+.sobrio .barra { border-bottom-color: transparent; }
+.sobrio .caja { border: 2px solid #d9a441; outline: 6px solid #7c1420; outline-offset: 0; margin: 6px 6px 30px; }
+.sobrio footer { padding-bottom: 8px; }
+
+/* Campanas de la fundacion */
+.sobrio .campanas { margin-top: 48px; }
+.sobrio .campanas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; margin-top: 16px; }
+.sobrio .campanas li { background: #0f2b1e; border: 1px solid rgba(217,164,65,.45); border-top: 6px solid #b3202c; border-radius: 10px; padding: 18px; }
+.sobrio .campanas li[data-elegida="true"] { border-color: #d9a441; box-shadow: 0 0 0 2px #d9a441; }
+.sobrio .campanas h3 { margin: 6px 0; font-family: Georgia, "Times New Roman", serif; font-size: 20px; }
+.sobrio .campanas .estado { font-size: 13px; color: #b9c9bd; }
+.sobrio .campanas .estado[data-activa="true"] { color: #6fe0a0; }
+.sobrio .campanas button { width: 100%; padding: 8px; margin-top: 6px; }
+
+/* Donacion en especie (pendiente) */
+.sobrio .especie { margin-top: 12px; }
+.sobrio .especie button { width: 100%; padding: 10px; border-style: dashed !important; }
+.sobrio .especie-detalle { margin-top: 10px; font-size: 14px; color: #dbe5da; }
+.sobrio .especie-detalle ul { list-style: disc; padding-left: 20px; margin: 6px 0; }

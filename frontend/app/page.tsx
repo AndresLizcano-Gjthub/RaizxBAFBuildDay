@@ -6,7 +6,8 @@ import { WalletProvider, useWallet } from "./components/WalletProvider";
 import { WalletButton } from "./components/WalletButton";
 import { ContributeForm } from "./components/ContributeForm";
 import { ContributorsList } from "./components/ContributorsList";
-import { InstanceSelector } from "./components/InstanceSelector";
+import { Campanas } from "./components/Campanas";
+import { DonarEspecie } from "./components/DonarEspecie";
 import { RefundButton } from "./components/RefundButton";
 import {
   INSTANCES,
@@ -20,6 +21,7 @@ import { Transparencia } from "./components/Transparencia";
 import { Compartir } from "./components/Compartir";
 import "./sobrio.css";
 import { ArbolNavidad } from "./components/ArbolNavidad";
+import { DecoracionNavidad } from "./components/DecoracionNavidad";
 
 export default function Page() {
   return (
@@ -66,10 +68,10 @@ function Main() {
 
   return (
     <main className="sobrio">
+      <DecoracionNavidad />
       <header className="barra">
         <Link href="/" className="marca">Meta Cumplida</Link>
         <div className="barra-acciones">
-          <InstanceSelector current={instance} onChange={setInstance} />
           {isAdmin && <Link href="/admin">Panel de verificación</Link>}
           <WalletButton />
         </div>
@@ -83,9 +85,10 @@ function Main() {
       {snapshot && (
         <div className="cuerpo">
           <article>
+            <p className="para">Para la Fundación Raíz, de niñez y salud</p>
             <h1>{snapshot.name}</h1>
             <p className="entrada">
-              Cada aporte hace crecer el árbol. Cuando llegue a la estrella y la meta se verifique, la donación se entrega a la fundación.
+              Cada aporte es una raíz que hace crecer el árbol. Cuando llegue a la estrella y la meta se verifique, la donación se entrega a la Fundación Raíz.
             </p>
             <ArbolNavidad percentBps={percentBps} />
 
@@ -93,7 +96,7 @@ function Main() {
             <ol className="pasos">
               <li><strong>Aportas.</strong> El dinero queda en el contrato, no en manos de una persona.</li>
               <li><strong>Se verifica.</strong> Al reunir la meta, un verificador confirma que se cumplió.</li>
-              <li><strong>Se entrega o vuelve.</strong> Con la verificación pasa a la fundación. Sin ella, puedes recuperarlo.</li>
+              <li><strong>Se entrega o vuelve.</strong> Con la verificación pasa a la Fundación Raíz. Sin ella, puedes recuperarlo.</li>
             </ol>
 
             <h2>Compruébalo tú</h2>
@@ -129,11 +132,20 @@ function Main() {
                 />
               )}
               <Compartir />
+              <DonarEspecie />
             </div>
             <ContributorsList contractId={instance.contractId} refreshKey={refreshCount} />
           </aside>
         </div>
       )}
+
+      <Campanas
+        actual={instance.contractId}
+        onElegir={(elegida) => {
+          setInstance(elegida);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       <footer>Campaña de prueba en Stellar testnet, sin dinero real. Basada en el proyecto de QuillaBlocks.</footer>
     </main>
