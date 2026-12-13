@@ -1,0 +1,55 @@
+/* Estilo sobrio de la pagina publica: fondo blanco, un solo color */
+html:has(.sobrio), body:has(.sobrio) { height: auto; min-height: 100%; background: #0b2118; color: #f6efdf; }
+body:has(.sobrio)::before { display: none; }
+.sobrio { max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.55; }
+.sobrio a { color: #e8c36a; text-decoration: underline; text-underline-offset: 3px; }
+.sobrio .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 0; border-bottom: 1px solid rgba(217,164,65,.28); }
+.sobrio .barra-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; }
+.sobrio .marca { font-weight: 700; font-size: 18px; color: #f6efdf; text-decoration: none; }
+.sobrio .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 64px; padding-top: 48px; align-items: start; }
+.sobrio h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 16px; }
+.sobrio .entrada { font-size: 20px; color: #dbe5da; max-width: 32em; }
+.sobrio h2 { font-size: 20px; font-weight: 700; margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid rgba(217,164,65,.28); }
+.sobrio .pasos { list-style: decimal; padding-left: 20px; }
+.sobrio .pasos li { margin-bottom: 10px; max-width: 34em; }
+.sobrio .caja { border: 1px solid rgba(217,164,65,.45); border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+.sobrio .cifra { font-size: 36px; font-weight: 700; line-height: 1.1; }
+.sobrio .gris { color: #b9c9bd; }
+.sobrio .avance { height: 8px; background: #06130d; border-radius: 4px; margin: 16px 0 10px; overflow: hidden; }
+.sobrio .avance div { height: 100%; background: #e8c36a; }
+.sobrio .datos { display: flex; justify-content: space-between; font-size: 14px; color: #b9c9bd; }
+.sobrio h3 { font-size: 16px; font-weight: 700; margin: 24px 0 12px; }
+.sobrio .aviso { margin-top: 24px; color: #ffb4a8; }
+.sobrio footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid rgba(217,164,65,.28); font-size: 13px; color: #b9c9bd; }
+
+/* Adapta los componentes que ya existian */
+.sobrio .hard-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; backdrop-filter: none; }
+.sobrio [class*="text-white"], .sobrio .text-amarillo { color: #f6efdf !important; letter-spacing: normal !important; }
+.sobrio [class*="uppercase"] { text-transform: none; letter-spacing: normal; }
+.sobrio .font-mono { font-family: inherit; }
+.sobrio [class*="animate-"] { animation: none; }
+.sobrio [class*="bg-gradient"] { background-image: none; }
+.sobrio [class*="bg-navy"], .sobrio .tag-chip { background: #10301f !important; border-color: rgba(217,164,65,.55) !important; }
+.sobrio button, .sobrio .barra-acciones select { border-radius: 6px !important; letter-spacing: normal !important; text-transform: none !important; transform: none !important; }
+.sobrio button { background: #10301f !important; border: 1px solid rgba(217,164,65,.55) !important; color: #f6efdf !important; box-shadow: none; }
+.sobrio button.bg-rojo, .sobrio button.bg-amarillo { background: #b3202c !important; border-color: #d9a441 !important; color: #fff !important; }
+.sobrio button span { color: inherit !important; background-color: transparent; }
+.sobrio .caja > button { width: 100%; margin-top: 16px; padding: 10px; }
+.sobrio .divide-y > * { border-color: rgba(217,164,65,.28); }
+.sobrio .tag-chip { display: none; }
+.sobrio .barra-acciones [class*="rounded-full"] { background: #10301f !important; border-color: rgba(217,164,65,.55) !important; border-radius: 6px; }
+.sobrio .barra-acciones [class*="size-2"] { display: none; }
+
+@media (max-width: 860px) {
+  .sobrio .cuerpo { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 28px; }
+}
+
+/* Detalles navidenos */
+html:has(.sobrio) body { background: radial-gradient(900px 500px at 50% 0, #154030, #0b2118 70%); }
+.sobrio h1, .sobrio h2, .sobrio .cifra, .sobrio .marca { font-family: Georgia, "Times New Roman", serif; }
+.sobrio h1, .sobrio .cifra { color: #f3d58c; }
+.sobrio .caja { background: #0f2b1e; }
+.sobrio .barra { border-bottom: 6px solid transparent; border-image: repeating-linear-gradient(135deg, #b3202c 0 12px, #f1e9d8 12px 24px) 6; }
+.sobrio .avance { height: 12px; border-radius: 6px; }
+.sobrio .avance div { background: linear-gradient(90deg, #b3202c, #e8c36a); }
+.sobrio .escena { margin-top: 20px; }

@@ -1,16 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { WalletProvider, useWallet } from "./components/WalletProvider";
 import { WalletButton } from "./components/WalletButton";
-import { ProgressBar } from "./components/ProgressBar";
-import { Countdown } from "./components/Countdown";
 import { ContributeForm } from "./components/ContributeForm";
 import { ContributorsList } from "./components/ContributorsList";
 import { InstanceSelector } from "./components/InstanceSelector";
-import { StatusBadge } from "./components/StatusBadge";
-import { Confetti } from "./components/Confetti";
 import { RefundButton } from "./components/RefundButton";
 import {
   INSTANCES,
@@ -21,9 +17,10 @@ import { useCrowdfunding } from "@/lib/useCrowdfunding";
 import { Status } from "@/lib/crowdfunding";
 import { formatXlm } from "@/lib/format";
 import { Transparencia } from "./components/Transparencia";
-import { Faltante } from "./components/Faltante"; 
-import { Impacto } from "./components/Impacto";
 import { Compartir } from "./components/Compartir";
+import "./sobrio.css";
+import { ArbolNavidad } from "./components/ArbolNavidad";
+
 export default function Page() {
   return (
     <WalletProvider>
@@ -39,22 +36,6 @@ function Main() {
   const { snapshot, loading, error, refresh, refreshCount } = useCrowdfunding(
     instance?.contractId ?? null
   );
-
-  const [prevStatus, setPrevStatus] = useState<Status | null>(null);
-  const [celebrate, setCelebrate] = useState(false);
-
-  useEffect(() => {
-    if (!snapshot) return;
-    if (
-      prevStatus !== null &&
-      prevStatus !== Status.Completed &&
-      snapshot.status.status === Status.Completed
-    ) {
-      setCelebrate(true);
-      setTimeout(() => setCelebrate(false), 6000);
-    }
-    setPrevStatus(snapshot.status.status);
-  }, [snapshot, prevStatus]);
 
   if (!instance) {
     return <NoInstance />;
@@ -75,265 +56,87 @@ function Main() {
   const isCompleted = stat === Status.Completed || stat === Status.Withdrawn;
   const isFailed = stat === Status.Failed;
 
-  return (
-    <main className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-10 px-6 py-8 sm:px-10 lg:px-14">
-      <Confetti active={celebrate} />
+  const restante = deadline - Number(status?.now ?? 0);
+  const plazo =
+    restante <= 0
+      ? "Plazo cerrado"
+      : restante >= 172800
+      ? `Quedan ${Math.floor(restante / 86400)} días`
+      : `Quedan ${Math.max(1, Math.floor(restante / 3600))} horas`;
 
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Brand />
+  return (
+    <main className="sobrio">
+      <header className="barra">
+        <Link href="/" className="marca">Meta Cumplida</Link>
+        <div className="barra-acciones">
           <InstanceSelector current={instance} onChange={setInstance} />
-        </div>
-        <div className="flex items-center gap-3">
-          {isAdmin && (
-            <Link
-              href="/admin"
-              className="rounded-full border border-amarillo/60 bg-amarillo/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-amarillo transition hover:bg-amarillo hover:text-navy-900"
-            >
-              Panel admin →
-            </Link>
-          )}
+          {isAdmin && <Link href="/admin">Panel de verificación</Link>}
           <WalletButton />
         </div>
       </header>
 
       {loading && !snapshot && <Skeleton />}
       {error && (
-        <div className="hard-card border-rojo/40 bg-rojo/10 p-6 text-rojo">
-          <p className="text-sm uppercase tracking-[0.2em]">No se pudo leer el contrato</p>
-          <p className="mt-2 font-mono text-xs text-rojo/80">{error}</p>
-          <p className="mt-3 text-xs text-white/60">
-            Verifica que <code className="rounded bg-black/30 px-1.5 py-0.5">
-              NEXT_PUBLIC_CONTRACT_ID
-            </code>{" "}
-            esté seteado y el contrato esté inicializado en testnet.
-          </p>
-        </div>
+        <p className="aviso">No pudimos leer la campaña. Revisa tu conexión y el ID del contrato. ({error})</p>
       )}
 
       {snapshot && (
-        <>
-          <section className="relative grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="hard-card min-w-0 p-8 sm:p-12">
-              <div className="flex items-center justify-between gap-4">
-                <span className="tag-chip">
-                  <span className="size-1.5 rounded-full bg-amarillo animate-pulse-strong" />
-                  Testnet · Soroban
-                </span>
-                <StatusBadge status={stat} />
+        <div className="cuerpo">
+          <article>
+            <h1>{snapshot.name}</h1>
+            <p className="entrada">
+              Cada aporte hace crecer el árbol. Cuando llegue a la estrella y la meta se verifique, la donación se entrega a la fundación.
+            </p>
+            <ArbolNavidad percentBps={percentBps} />
+
+            <h2>Qué pasa con tu dinero</h2>
+            <ol className="pasos">
+              <li><strong>Aportas.</strong> El dinero queda en el contrato, no en manos de una persona.</li>
+              <li><strong>Se verifica.</strong> Al reunir la meta, un verificador confirma que se cumplió.</li>
+              <li><strong>Se entrega o vuelve.</strong> Con la verificación pasa a la fundación. Sin ella, puedes recuperarlo.</li>
+            </ol>
+
+            <h2>Compruébalo tú</h2>
+            <Transparencia contractId={instance.contractId} refreshKey={refreshCount} />
+            <p>
+              <a href={`https://stellar.expert/explorer/testnet/contract/${instance.contractId}`} target="_blank" rel="noreferrer">
+                Ver el contrato en Stellar Expert
+              </a>
+            </p>
+          </article>
+
+          <aside>
+            <div className="caja">
+              <p className="cifra">{formatXlm(raisedStroops)} XLM</p>
+              <p className="gris">recaudados de {formatXlm(goalStroops)} XLM</p>
+              <div className="avance" role="progressbar" aria-valuenow={percentBps / 100} aria-valuemin={0} aria-valuemax={100}>
+                <div style={{ width: `${Math.min(percentBps / 100, 100)}%` }} />
               </div>
-
-              <h1 className="mt-6 font-sans text-hero font-black uppercase leading-[0.92] text-white [hyphens:none] [overflow-wrap:normal] text-balance">
-                <span className="shine-text">{snapshot.name}</span>
-              </h1>
-
-              <p className="mt-4 max-w-xl text-base sm:text-lg text-white/70 text-pretty">
-                Tu donacion solo llega a la fundacion cuando la meta se
-                cumple. Si no se verifica, vuelve a ti.
+              <p className="datos">
+                <span>{contributors} {contributors === 1 ? "aportante" : "aportantes"}</span>
+                <span>{plazo}</span>
               </p>
 
-              <div className="mt-10 grid gap-8 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:items-end">
-                <div className="min-w-0">
-                  <div className="text-[0.7rem] font-bold uppercase tracking-[0.3em] text-white/55">
-                    Recaudado
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-amount text-amarillo">
-                      {formatXlm(raisedStroops)}
-                    </span>
-                    <span className="text-xl font-bold uppercase tracking-[0.2em] text-white/55">
-                      XLM
-                    </span>
-                  </div>
-                  <div className="mt-2 font-mono text-sm text-white/45">
-                    meta · {formatXlm(goalStroops)} XLM ·{" "}
-                    <span className="text-amarillo">
-                      {(percentBps / 100).toFixed(1)}%
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex min-w-0 justify-start sm:justify-end">
-                  <Countdown deadline={deadline} />
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <ProgressBar percentBps={percentBps} status={stat} />
-              </div>
-
-              <div className="mt-8 grid grid-cols-3 gap-3">
-                <Stat label="Contribuyentes" value={contributors.toString()} />
-                <Stat
-                  label="Promedio"
-                  value={
-                    contributors > 0
-                      ? formatXlm(raisedStroops / BigInt(contributors))
-                      : "0"
-                  }
-                  unit="XLM"
+              <h3>{isCompleted ? "Meta alcanzada" : isFailed ? "Meta no cumplida" : "Haz tu aporte"}</h3>
+              {isFailed ? (
+                <RefundButton contractId={instance.contractId} refreshKey={refreshCount} onSuccess={refresh} />
+              ) : (
+                <ContributeForm
+                  contractId={instance.contractId}
+                  disabled={isCompleted}
+                  disabledReason={isCompleted ? "Los aportes están cerrados" : undefined}
+                  onSuccess={refresh}
                 />
-                <Stat
-                  label="Refresh"
-                  value="5s"
-                  unit="RPC"
-                />
-              </div>
-            </div>
-
-            <aside className="flex min-w-0 flex-col gap-6">
-              <Faltante raised={raisedStroops} goal={goalStroops} />
-              <Transparencia contractId={instance.contractId} refreshKey={refreshCount} />
-              <Impacto percentBps={percentBps} />
+              )}
               <Compartir />
-              <div className="hard-card p-6 sm:p-8">
-                <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">
-                  {isCompleted
-                    ? "Meta alcanzada"
-                    : isFailed
-                    ? "Meta no cumplida"
-                    : "Aportar"}
-                </h3>
-                <p className="mt-2 text-sm text-white/65">
-                  {isCompleted
-                    ? "Meta reunida. Falta verificarla para entregar los fondos."
-                    : isFailed
-                    ? "La meta no se cumplio. Si aportaste, puedes recuperar tu plata."
-                    : "Pon tu parte en XLM de prueba. Firmas con Freighter en testnet."}
-                </p>
-                <div className="mt-5">
-                  {isFailed ? (
-                    <RefundButton
-                      contractId={instance.contractId}
-                      refreshKey={refreshCount}
-                      onSuccess={refresh}
-                    />
-                  ) : (
-                    <ContributeForm
-                      contractId={instance.contractId}
-                      disabled={isCompleted}
-                      disabledReason={
-                        isCompleted ? "Aportes cerrados · meta alcanzada" : undefined
-                      }
-                      onSuccess={refresh}
-                    />
-                  )}
-                </div>
-              </div>
-
-              <div className="hard-card stripe-bg p-6">
-                <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white/60">
-                  Contrato
-                </h3>
-                <p className="mt-2 font-mono text-xs text-white/70 break-all">
-                  {instance.contractId}
-                </p>
-                <a
-                  href={`https://stellar.expert/explorer/testnet/contract/${instance.contractId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-amarillo hover:underline"
-                >
-                  Ver en Stellar Expert →
-                </a>
-              </div>
-            </aside>
-          </section>
-
-          <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <ContributorsList
-              contractId={instance.contractId}
-              refreshKey={refreshCount}
-            />
-            <HowItWorks />
-          </section>
-        </>
+            </div>
+            <ContributorsList contractId={instance.contractId} refreshKey={refreshCount} />
+          </aside>
+        </div>
       )}
 
-      <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-6 text-xs text-white/40">
-      <span className="font-mono">Meta Cumplida · basado en QuillaBlocks</span>        <span className="font-mono">soroban-sdk 26 · stellar-cli 26</span>
-      </footer>
+      <footer>Campaña de prueba en Stellar testnet, sin dinero real. Basada en el proyecto de QuillaBlocks.</footer>
     </main>
-  );
-}
-
-function Brand() {
-  return (
-    <Link href="/" className="group flex items-center gap-3">
-      <div className="relative size-10 overflow-hidden rounded-xl bg-gradient-to-br from-rojo via-naranja to-amarillo p-[2px]">
-        <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-navy-900 font-black text-amarillo">
-          M
-        </div>
-      </div>
-      <div className="flex flex-col leading-tight">
-        <span className="text-xs uppercase tracking-[0.3em] text-white/60">Meta Cumplida</span>
-        <span className="font-black uppercase text-white">Donaciones por metas</span>
-      </div>
-    </Link>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  unit,
-}: {
-  label: string;
-  value: string;
-  unit?: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-navy-700/40 p-4 backdrop-blur">
-      <div className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-white/45">
-        {label}
-      </div>
-      <div className="mt-1 flex items-baseline gap-1.5">
-        <span className="font-mono text-2xl font-bold tabular-nums text-white">{value}</span>
-        {unit && (
-          <span className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-white/40">
-            {unit}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function HowItWorks() {
- const steps = [
-    {
-      n: "01",
-      title: "Conecta tu billetera",
-      body: "Usa Freighter en testnet. No se mueve dinero real.",
-    },
-    {
-      n: "02",
-      title: "Pon tu parte",
-      body: "Tu aporte queda retenido en el contrato, no en manos de una persona.",
-    },
-    {
-      n: "03",
-      title: "Se verifica la meta",
-      body: "Si se cumple, la plata llega a la fundacion. Si no, puedes recuperarla.",
-    },
-  ];
-  return (
-    <div className="hard-card p-6 sm:p-8">
-      <h3 className="text-sm font-bold uppercase tracking-[0.3em] text-white/70">
-        Cómo funciona
-      </h3>
-      <ol className="mt-5 space-y-5">
-        {steps.map((s) => (
-          <li key={s.n} className="flex gap-4">
-            <span className="font-mono text-3xl font-black tabular-nums text-amarillo">{s.n}</span>
-            <div>
-              <div className="text-base font-bold text-white">{s.title}</div>
-              <div className="text-sm text-white/60">{s.body}</div>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
   );
 }
 
