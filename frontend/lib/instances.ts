@@ -1,5 +1,7 @@
+import campanas from "./campanas.json";
+
 export type CrowdfundingInstance = {
-  id: "active" | "expired";
+  id: string;
   label: string;
   description: string;
   contractId: string;
@@ -12,21 +14,22 @@ export const RPC_URL =
 const ACTIVE = (process.env.NEXT_PUBLIC_CONTRACT_ID || "").trim();
 const EXPIRED = (process.env.NEXT_PUBLIC_CONTRACT_ID_EXPIRED || "").trim();
 
-export const INSTANCES: CrowdfundingInstance[] = [
-  {
-    id: "active",
-    label: "Pool Comunitario",
-    description: "Dona a la fundación y sigue la meta",
-    contractId: ACTIVE,
-  },
-  {
-    id: "expired",
-    label: "Demo de entrega",
-    description: "Meta baja, para mostrar la entrega a la fundación",
-    contractId: EXPIRED,
-  },
-].filter((i) => i.contractId.length > 0) as CrowdfundingInstance[];
+// Cada campaña es un contrato. La lista la actualiza scripts/nueva-campana.sh
+const DE_LA_LISTA: CrowdfundingInstance[] = campanas.map((c) => ({
+  id: c.contractId,
+  label: c.nombre,
+  description: "Campaña de la fundación",
+  contractId: c.contractId,
+}));
+
+// Las variables de entorno se mantienen para no romper despliegues anteriores
+const DE_ENTORNO: CrowdfundingInstance[] = [
+  { id: ACTIVE, label: "Campaña principal", description: "Campaña principal", contractId: ACTIVE },
+  { id: EXPIRED, label: "Demo de entrega", description: "Meta baja para la demo", contractId: EXPIRED },
+].filter((i) => i.contractId && !campanas.some((c) => c.contractId === i.contractId));
+
+export const INSTANCES: CrowdfundingInstance[] = [...DE_LA_LISTA, ...DE_ENTORNO];
 
 export function defaultInstance(): CrowdfundingInstance | null {
-  return INSTANCES[0] ?? null;
+  return INSTANCES.find((i) => i.contractId === ACTIVE) ?? INSTANCES[0] ?? null;
 }
