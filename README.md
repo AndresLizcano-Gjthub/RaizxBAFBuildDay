@@ -4,7 +4,7 @@ Donaciones para la Fundación Raíz (niñez y salud) que solo se entregan cuando
 
 **Demo:** https://raizx-baf-build-day-frontend.vercel.app
 
-**Video Demostracion:**https://youtu.be/W6bxse1gRh0?si=e3D0d8RDLUNgy0uA
+**Video Demostracion:** https://youtu.be/W6bxse1gRh0?si=e3D0d8RDLUNgy0uA
 
 Proyecto para el hackathon Raíz de BAF, reto "Donación que se libera por metas". Funciona en **Stellar testnet**: no usa dinero real ni datos de niños o pacientes. La cuenta que recibe los fondos es de prueba.
 
